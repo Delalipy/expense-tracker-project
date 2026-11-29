@@ -20,13 +20,15 @@ class ExpenseApp:
         self.tracker.expenses = storage.load_expenses()
         self.tracker.budgets = storage.load_budgets()
         self.editing = None  # the number of the expense being edited, or None
-        self.filters = {"category": "", "month": "", "keyword": ""}  # empty = show everything
         self.root = root
         self.root.title("Expense Tracker")
 
         # ---------- Form (top) ----------
-        form = ttk.LabelFrame(root, text="Add or edit an expense", padding=10)
-        form.pack(padx=10, pady=10, fill="x")
+        top = ttk.Frame(root)  # holds the form (left) and the budget (right)
+        top.pack(padx=10, pady=10, fill="x")
+
+        form = ttk.LabelFrame(top, text="Add or edit an expense", padding=10)
+        form.pack(side="left", fill="y")
 
         ttk.Label(form, text="Amount (£)").grid(row=0, column=0, sticky="w")
         self.amount_box = ttk.Entry(form, width=15)
@@ -65,12 +67,10 @@ class ExpenseApp:
         self.filter_keyword = ttk.Entry(search_bar, width=12)
         self.filter_keyword.grid(row=0, column=5)
 
-        ttk.Button(search_bar, text="Search", command=self.apply_search).grid(row=1, column=1, pady=(8, 0))
-        ttk.Button(search_bar, text="Show all", command=self.clear_search).grid(row=1, column=3, pady=(8, 0))
-        ttk.Button(search_bar, text="Sort by date",
-                   command=lambda: self.sort("date")).grid(row=1, column=4, pady=(8, 0))
-        ttk.Button(search_bar, text="Sort by amount",
-                   command=lambda: self.sort("amount")).grid(row=1, column=5, pady=(8, 0))
+        ttk.Button(search_bar, text="Search", command=self.refresh_table).grid(row=1, column=1, pady=(8, 0))
+        ttk.Button(search_bar, text="Show all", command=self.show_all).grid(row=1, column=3, pady=(8, 0))
+        ttk.Button(search_bar, text="Sort by date", command=self.sort_by_date).grid(row=1, column=4, pady=(8, 0))
+        ttk.Button(search_bar, text="Sort by amount", command=self.sort_by_amount).grid(row=1, column=5, pady=(8, 0))
 
         # ---------- Table ----------
         table_frame = ttk.LabelFrame(root, text="Your expenses", padding=10)
@@ -88,6 +88,25 @@ class ExpenseApp:
         ttk.Button(buttons, text="Edit selected", command=self.start_edit).pack(side="left", padx=5)
         ttk.Button(buttons, text="Delete selected", command=self.delete_expense).pack(side="left", padx=5)
 
+        # ---------- Budget and summary (top right) ----------
+        budget_bar = ttk.LabelFrame(top, text="Monthly budget and summary", padding=10)
+        budget_bar.pack(side="left", padx=(10, 0), fill="both", expand=True)
+
+        ttk.Label(budget_bar, text="Month (MM/YYYY)").grid(row=0, column=0, sticky="w")
+        self.budget_month = ttk.Entry(budget_bar, width=10)
+        self.budget_month.insert(0, datetime.today().strftime("%m/%Y"))  # starts on this month
+        self.budget_month.grid(row=0, column=1, pady=2)
+
+        ttk.Label(budget_bar, text="Budget (£)").grid(row=1, column=0, sticky="w")
+        self.budget_amount = ttk.Entry(budget_bar, width=10)
+        self.budget_amount.grid(row=1, column=1, pady=2)
+
+        ttk.Button(budget_bar, text="Set budget", command=self.set_budget).grid(row=2, column=0, pady=5)
+        ttk.Button(budget_bar, text="Show summary", command=self.show_summary).grid(row=2, column=1, pady=5)
+
+        self.summary = ttk.Label(budget_bar, text="", justify="left")
+        self.summary.grid(row=3, column=0, columnspan=2, sticky="w")
+
         # ---------- Message line (bottom) ----------
         self.message = ttk.Label(root, text="")
         self.message.pack(pady=(0, 10))
@@ -97,13 +116,15 @@ class ExpenseApp:
     # ---------- Helpers ----------
 
     def refresh_table(self):
-        """Empty the table, then fill it with the expenses that match the filters."""
+        """Fill the table with the expenses that match the search boxes."""
         for row in self.table.get_children():
             self.table.delete(row)
-        results = self.tracker.search(self.filters["category"], self.filters["month"],
-                                      self.filters["keyword"])
+        category = self.filter_category.get()
+        if category == "All":
+            category = ""
+        results = self.tracker.search(category, self.filter_month.get(), self.filter_keyword.get())
         for expense in results:
-            number = self.tracker.expenses.index(expense) + 1  # its real number in the full list
+            number = self.tracker.expenses.index(expense) + 1  # its number in the full list
             self.table.insert("", tk.END, iid=str(number),
                               values=(number, expense.date, expense.category,
                                       f"£{expense.amount:.2f}", expense.note))
@@ -175,35 +196,53 @@ class ExpenseApp:
             self.clear_form()
             self.refresh_table()
 
-    def apply_search(self):
-        """Read the search boxes and show only the matching expenses."""
-        category = self.filter_category.get()
-        if category == "All":
-            category = ""
-        month = self.filter_month.get().strip()
-        if month:
-            try:
-                month = self.tracker.check_month(month)
-            except ValueError as error:
-                messagebox.showerror("Cannot search", str(error))
-                return
-        self.filters = {"category": category, "month": month,
-                        "keyword": self.filter_keyword.get()}
-        self.refresh_table()
-
-    def clear_search(self):
+    def show_all(self):
         """Empty the search boxes and show every expense again."""
         self.filter_category.set("All")
         self.filter_month.delete(0, tk.END)
         self.filter_keyword.delete(0, tk.END)
-        self.filters = {"category": "", "month": "", "keyword": ""}
         self.refresh_table()
 
-    def sort(self, field):
-        """Sort the expenses with the tracker's bubble sort, then save the new order."""
-        self.tracker.sort_by(field)
+    def sort_by_date(self):
+        """Sort with the tracker's bubble sort, save the new order and redraw."""
+        self.tracker.sort_by("date")
         self.save()
         self.refresh_table()
+
+    def sort_by_amount(self):
+        """Sort with the tracker's bubble sort, save the new order and redraw."""
+        self.tracker.sort_by("amount")
+        self.save()
+        self.refresh_table()
+
+    def set_budget(self):
+        """Ask the tracker to save a budget for the month, then show the summary."""
+        try:
+            self.tracker.set_budget(self.budget_month.get(), self.budget_amount.get())
+        except ValueError as error:
+            messagebox.showerror("Cannot set budget", str(error))
+            return
+        self.save()
+        self.budget_amount.delete(0, tk.END)
+        self.show_summary()
+
+    def show_summary(self):
+        """Show the month's budget status and the total for each category."""
+        try:
+            month = self.tracker.check_month(self.budget_month.get())
+        except ValueError as error:
+            messagebox.showerror("Cannot show summary", str(error))
+            return
+        if month in self.tracker.budgets:
+            status = self.tracker.budget_status(month)
+            text = (f"Budget £{status['budget']:.2f}   Spent £{status['spent']:.2f}\n"
+                    f"Left £{status['left']:.2f}   Status: {status['status']}")
+        else:
+            text = f"No budget set for {month}."
+        totals = self.tracker.totals_by_category(month)
+        for category in totals:
+            text = text + f"\n{category}: £{totals[category]:.2f}"
+        self.summary.config(text=text)
 
 
 if __name__ == "__main__":
