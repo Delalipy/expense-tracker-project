@@ -1,4 +1,4 @@
-"""cli.py - The text (menu) version of the Expense Tracker (FR-16).
+"""cli.py - The text (menu) version of the Expense Tracker (R16).
 
 It only asks questions and prints answers. All the rules live in tracker.py.
 """

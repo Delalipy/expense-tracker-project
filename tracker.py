@@ -1,6 +1,6 @@
 """tracker.py - The ExpenseTracker class: all the rules and calculations.
 
-This file has no input() or print(), so it can be tested on its own (NFR-03).
+This file has no input() or print(), so it can be tested on its own (Q3).
 """
 
 from datetime import date, datetime
@@ -19,7 +19,7 @@ class ExpenseTracker:
         self.expenses = []   # a list of Expense objects
         self.budgets = {}    # a dictionary, e.g. {"11/2026": 750.0}
 
-    # Checking input (FR-02 to FR-04) 
+    # Checking input (R2 to R4) 
 
     def check_amount(self, text):
         """Turn the text into an amount, or raise ValueError if it is not allowed."""
@@ -62,7 +62,7 @@ class ExpenseTracker:
             raise ValueError(f"There is no expense number {number}.")
         return number - 1
 
-    #  Add, edit, delete (FR-01, FR-06, FR-07) 
+    #  Add, edit, delete (R1, R6, R7) 
 
     def add_expense(self, amount, date, category, note=""):
         """Check the input, then add a new expense to the list."""
@@ -87,7 +87,7 @@ class ExpenseTracker:
         index = self.get_index(number)
         return self.expenses.pop(index)
 
-    # Totals (FR-05) 
+    # Totals (R5) 
 
     def total(self, expenses=None):
         """Add up the amounts. With no list given, add up all the expenses."""
@@ -98,7 +98,7 @@ class ExpenseTracker:
             total = total + expense.amount
         return round(total, 2)
 
-            # ---------- Search and filter (FR-10, FR-11) ----------
+            # ---------- Search and filter (R10, R11) ----------
 
     def search(self, category="", month="", keyword=""):
         """Return the expenses that match. Leave a box empty to ignore it.
@@ -120,7 +120,7 @@ class ExpenseTracker:
             results.append(expense)
         return results
 
-    # ---------- Sorting (FR-12) ----------
+    # ---------- Sorting (R12) ----------
 
     def sort_key(self, expense, field):
         """Return the value used to compare two expenses when sorting."""
@@ -145,7 +145,7 @@ class ExpenseTracker:
                 break  # nothing moved, so the list is already sorted
         return items
 
-        # ---------- Category totals (FR-15) ----------
+        # ---------- Category totals (R15) ----------
 
     def totals_by_category(self, month=""):
         """Add up the spending for each category. Give a month (MM/YYYY) to count only that month."""
@@ -158,7 +158,7 @@ class ExpenseTracker:
         for category in totals:
             totals[category] = round(totals[category], 2)
         return totals
-    # ---------- Budget (FR-13, FR-14) ----------
+    # ---------- Budget (R13, R14) ----------
 
     def check_month(self, text):
         """Check the month is real and in MM/YYYY, e.g. 11/2026."""

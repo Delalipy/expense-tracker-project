@@ -8,7 +8,7 @@ import tempfile
 import storage
 
 class TestStorage(unittest.TestCase):
-    """Tests for saving and loading CSV files (FR-08, FR-09)."""
+    """Tests for saving and loading CSV files (R8, R9)."""
 
     def setUp(self):
         folder = tempfile.mkdtemp()  # a throwaway folder, so real files are not touched
@@ -43,7 +43,7 @@ class TestStorage(unittest.TestCase):
         storage.save_expenses([Expense(4.0, "16/11/2026", "Food", "milk, bread")], self.expense_file)
         self.assertEqual(storage.load_expenses(self.expense_file)[0].note, "milk, bread")
 class TestExpense(unittest.TestCase):
-    """Tests for the Expense class (FR-01)."""
+    """Tests for the Expense class (R1)."""
 
     def test_stores_details(self):
         expense = Expense(12.5, "10/11/2026", "Food", "Lunch")
@@ -63,7 +63,7 @@ class TestExpense(unittest.TestCase):
         self.assertEqual(str(expense), "10/11/2026 | Food | £12.50 | Lunch")
 
 class TestChecks(unittest.TestCase):
-    """Tests for checking input (FR-02, FR-03, FR-04)."""
+    """Tests for checking input (R2, R3, R4)."""
 
     def setUp(self):
         self.tracker = ExpenseTracker()
@@ -96,7 +96,7 @@ class TestChecks(unittest.TestCase):
 
 
 class TestAddEditDelete(unittest.TestCase):
-    """Tests for adding, editing, deleting and the total (FR-01, FR-05, FR-06, FR-07)."""
+    """Tests for adding, editing, deleting and the total (R1, R5, R6, R7)."""
 
     def setUp(self):
         self.tracker = ExpenseTracker()
@@ -136,7 +136,7 @@ class TestAddEditDelete(unittest.TestCase):
 
 
 class TestSearch(unittest.TestCase):
-    """Tests for search and filter (FR-10, FR-11)."""
+    """Tests for search and filter (R10, R11)."""
 
     def setUp(self):
         self.tracker = ExpenseTracker()
@@ -162,7 +162,7 @@ class TestSearch(unittest.TestCase):
         results = self.tracker.search(keyword="TESCO")
         self.assertEqual(len(results), 1)
 class TestSort(unittest.TestCase):
-    """Tests for bubble sort (FR-12)."""
+    """Tests for bubble sort (R12)."""
 
     def setUp(self):
         self.tracker = ExpenseTracker()
@@ -191,7 +191,7 @@ class TestSort(unittest.TestCase):
             self.tracker.sort_by("colour")
 
 class TestCategoryTotals(unittest.TestCase):
-    """Tests for category totals (FR-15)."""
+    """Tests for category totals (R15)."""
 
     def setUp(self):
         self.tracker = ExpenseTracker()
@@ -217,7 +217,7 @@ class TestCategoryTotals(unittest.TestCase):
 
 
 class TestBudget(unittest.TestCase):
-    """Tests for budgets and budget status (FR-13, FR-14)."""
+    """Tests for budgets and budget status (R13, R14)."""
 
     def setUp(self):
         self.tracker = ExpenseTracker()

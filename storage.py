@@ -1,4 +1,4 @@
-"""storage.py - Saving and loading expenses and budgets as CSV files (FR-08, FR-09)."""
+"""storage.py - Saving and loading expenses and budgets as CSV files (R8, R9)."""
 
 import csv
 import os

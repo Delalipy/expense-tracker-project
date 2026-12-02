@@ -1,7 +1,7 @@
 # Expense Tracker – Design
 
 This document explains how the Expense Tracker is built and why.
-Requirement numbers (FR-01, NFR-01 …) refer to `requirements.md`.
+Requirement numbers (R1, Q1 …) refer to `requirements.md`.
 
 ## 1. What the app does
 
@@ -9,14 +9,14 @@ The app helps one person keep track of their spending. It has **six features**, 
 
 | # | Feature | Requirements |
 |---|---|---|
-| 1 | Add an expense (amount, date, category, note) | FR-01 to FR-04 |
-| 2 | View all expenses, with the total | FR-05 |
-| 3 | Edit or delete an expense | FR-06, FR-07 |
-| 4 | Search and filter (by category, month or keyword) | FR-10, FR-11 |
-| 5 | Sort by date or by amount | FR-12 |
-| 6 | Monthly budget and summary (spent, left, totals per category) | FR-13 to FR-15 |
+| 1 | Add an expense (amount, date, category, note) | R1 to R4 |
+| 2 | View all expenses, with the total | R5 |
+| 3 | Edit or delete an expense | R6, R7 |
+| 4 | Search and filter (by category, month or keyword) | R10, R11 |
+| 5 | Sort by date or by amount | R12 |
+| 6 | Monthly budget and summary (spent, left, totals per category) | R13 to R15 |
 
-Expenses and budgets are saved in files, so nothing is lost when the program closes (FR-08, FR-09).
+Expenses and budgets are saved in files, so nothing is lost when the program closes (R8, R9).
 
 ## 2. How the program is organised
 
@@ -40,9 +40,9 @@ The program is split into two parts:
 
 **Why I chose this design**
 
-- Both versions use the same core, so they always have **the same features**, which the brief asks for (FR-16, FR-17).
+- Both versions use the same core, so they always have **the same features**, which the brief asks for (R16, R17).
 - I only write each rule once. If I fix a bug in the core, it is fixed in both versions.
-- The core has no `input()` or `print()`, so I can test it with unit tests (NFR-03).
+- The core has no `input()` or `print()`, so I can test it with unit tests (Q3).
 
 **Files**
 
@@ -93,7 +93,7 @@ There are two main classes.
 
 ## 5. Algorithms
 
-### 5.1 Bubble sort (FR-12)
+### 5.1 Bubble sort (R12)
 
 Sorts the expenses by date or by amount. I wrote it myself instead of using Python's `sorted()`, to show how sorting works.
 
@@ -125,11 +125,11 @@ bubble_sort(items):
 
 **Why bubble sort:** it is simple, easy to check by hand, and fast enough for a personal expense list (hundreds of items). Its weakness is that it gets slow with very large lists (it is O(n²)). In my evaluation I explain that a faster sort such as merge sort would be better for thousands of expenses.
 
-### 5.2 Linear search (FR-11)
+### 5.2 Linear search (R11)
 
 To search by keyword, the program checks each expense one by one and keeps the ones whose note or category contains the keyword. Upper and lower case are ignored, so `tesco` finds `Tesco`.
 
-## 6. Saving the data (FR-08, FR-09)
+## 6. Saving the data (R8, R9)
 
 Both files are CSV files, so they can be opened in Excel.
 
@@ -149,11 +149,11 @@ month,amount
 ```
 
 - Every add, edit and delete saves straight away, so nothing is lost if the program closes.
-- If a file does not exist yet, the program starts with an empty list (FR-09).
-- A broken row in a file is skipped instead of crashing the program (NFR-06).
+- If a file does not exist yet, the program starts with an empty list (R9).
+- A broken row in a file is skipped instead of crashing the program (Q6).
 - Both files are listed in `.gitignore`, because they contain personal data, not code.
 
-## 7. Checking input (FR-02 to FR-04, NFR-02)
+## 7. Checking input (R2 to R4, Q2)
 
 All the checks are in `ExpenseTracker`, so both versions check input in the same way.
 

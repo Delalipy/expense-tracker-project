@@ -1,4 +1,4 @@
-"""gui.py - The Tkinter window version of the Expense Tracker (FR-17).
+"""gui.py - The Tkinter window version of the Expense Tracker (R17).
 
 It only shows things and reads boxes. All the rules live in tracker.py.
 """
